@@ -1,11 +1,70 @@
+use std::collections::HashSet;
+
+fn find_moves(line: Vec<char>) -> u64 {
+    // window has to at least have the amount of distinct chars (non '?')
+    let num_distinct_chars = line
+        .iter()
+        .copied()
+        .filter(|c| *c != '?')
+        .collect::<HashSet<char>>()
+        .len();
+
+    // 0 and 1 are special cases
+    if num_distinct_chars < 2 {
+        return 1;
+    }
+
+    'answer_loop: for window_size in num_distinct_chars..(line.len() + 1) {
+        let mut line_with_appended_wildcards = line.clone();
+        for _ in 0..(window_size - line.len().rem_euclid(window_size)) {
+            line_with_appended_wildcards.push('?');
+        }
+
+        let chunks = line_with_appended_wildcards
+            .chunks(window_size)
+            .collect::<Vec<_>>();
+        let mut current_pattern = chunks[0].to_owned();
+        for window in chunks.into_iter().skip(1) {
+            // check if possible with current pattern
+            // current_pattern is the accumulated, the '?' get disambiguated there
+            for i in 0..current_pattern.len() {
+                // if window is a ? good to go
+                if window[i] == '?' {
+                    continue;
+                }
+                // if window is not a ?, either disambiguate the pattern
+                // or confirm the match
+                if current_pattern[i] == '?' {
+                    current_pattern[i] = window[i];
+                } else if current_pattern[i] != window[i] {
+                    // window doesnt work, continue main loop
+                    continue 'answer_loop;
+                }
+            }
+        }
+
+        // successful window size
+        return window_size as u64;
+    }
+
+    line.len() as u64
+}
+
 fn part1(input: &str) -> u64 {
-    let _ = input;
-    0
+    input
+        .trim()
+        .lines()
+        .map(|line| line.chars().collect::<Vec<char>>())
+        .fold(0, |acc, line| acc + find_moves(line))
 }
 
 fn part2(input: &str) -> u64 {
-    let _ = input;
-    0
+    find_moves(
+        input
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<Vec<char>>(),
+    )
 }
 
 fn main() {
