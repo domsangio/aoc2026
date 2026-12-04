@@ -1,4 +1,4 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 fn map_color(c: char) -> i8 {
     match c {
@@ -9,25 +9,6 @@ fn map_color(c: char) -> i8 {
         'b' => 4,
         'v' => 5,
         _ => 0,
-    }
-}
-
-fn map_pos(pos: i8) -> char {
-    match pos {
-        0 => 'r',
-        1 => 'o',
-        2 => 'y',
-        3 => 'g',
-        4 => 'b',
-        5 => 'v',
-        _ => 'x', // error
-    }
-}
-
-fn increment_position(pos: i8, next_char: i8) -> i8 {
-    match (next_char - pos).rem_euclid(6) {
-        0 => 6,
-        dig => dig,
     }
 }
 
@@ -54,26 +35,6 @@ struct RemainingMoves {
 }
 
 impl RemainingMoves {
-    // fn take_char(self, c: char) -> RemainingMoves {
-    //     let mut new_remaining_moves = self.clone();
-    //     match c {
-    //         'r' => new_remaining_moves.moves_left[&0] -= 1,
-    //         'o' => new_remaining_moves.o_left -= 1,
-    //         'y' => new_remaining_moves.y_left -= 1,
-    //         'g' => new_remaining_moves.g_left -= 1,
-    //         'b' => new_remaining_moves.b_left -= 1,
-    //         'v' => new_remaining_moves.v_left -= 1,
-    //         _ => panic!("We should only have called with char c"),
-    //     };
-    //     new_remaining_moves
-    // }
-
-    fn take_digit(self, digit: i8) -> RemainingMoves {
-        let mut remaining_moves = self.clone();
-        *remaining_moves.moves_left.get_mut(&digit).unwrap() -= 1;
-        remaining_moves
-    }
-
     // if there are moves left
     fn is_empty(&self) -> bool {
         !self.moves_left.values().any(|x| *x > 0)
@@ -103,19 +64,6 @@ impl RemainingMoves {
             }
         }
         panic!("");
-
-        // let best_move = pos.rem_euclid(6) as i8;
-        // for offset in 0..6 {
-        //     println!("Best move: {}, offset: {}", best_move, offset);
-        //     let diff = best_move - offset; // diff is what we need though right
-        //     let in_range = diff.rem_euclid(6) as i8;
-        //     if let Some(moves_left) = self.moves_left.get(&in_range)
-        //         && *moves_left > 0
-        //     {
-        //         return (in_range, diff);
-        //     }
-        // }
-        // panic!("Not sure how we ended up here!")
     }
 
     fn first_move(&mut self) -> u64 {
