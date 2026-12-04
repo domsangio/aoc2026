@@ -58,6 +58,7 @@ fn part1(input: &str) -> u64 {
         .fold(0, |acc, line| acc + find_moves(line))
 }
 
+// im a little surprised this worked?
 fn part2(input: &str) -> u64 {
     find_moves(
         input
